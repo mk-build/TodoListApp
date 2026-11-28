@@ -93,7 +93,7 @@ export default function Entries() {
 function Entry(props) {
 
     return (
-        <li className='entry'>
+        <li className={`entry ${entry.complete ? "done" : ""}`} onClick={() => props.completeEntry(props._id)}>
             <p>{props.content}</p>
             <button onClick={() => {
                 if (confirm("Are you sure you want to delete this entry?")) {
