@@ -24,11 +24,11 @@ export default function Entries() {
         load()
     }, [owner])
 
-    async function completeEntry(id) {
+    async function editEntry(content, complete, id) {
 
-        const body = {
-            complete: !entries.find((entry) => entry._id == id).complete
-        }
+        const body = {}
+        if (content != null) body.content = content
+        if (complete != null) body.complete = complete
 
         const url = API_URL + "/entries/" + id
         const options = {
@@ -61,7 +61,7 @@ export default function Entries() {
 
         const body = {
             content: content,
-            order: entries.length,
+            order: Math.max(-1, ...entries.map(e => e.order)) + 1,
             complete: false,
             owner: owner
         }
@@ -83,26 +83,50 @@ export default function Entries() {
     return (
         <div className='entries'>
             <ul>
-                {entries.map((entry) => <Entry key={entry._id} id={entry._id} content={entry.content} deleteEntry={deleteEntry} completeEntry={completeEntry} />)}
+                {[...entries]
+                    .sort((a, b) => a.order - b.order)
+                    .map((entry) => <Entry key={entry._id} id={entry._id} content={entry.content}
+                        deleteEntry={deleteEntry} complete={entry.complete} editEntry={editEntry} />)}
             </ul>
             <NewEntry submitEntry={submitEntry} />
+            <Link to="/">Back</Link>
         </div>
     )
 }
 
 function Entry(props) {
 
+    const [edit, setEdit] = useState(false)
+    const editRef = useRef()
+
     return (
-        <li className={`entry ${entry.complete ? "done" : ""}`} onClick={() => props.completeEntry(props._id)}>
-            <p>{props.content}</p>
-            <button className = "entryDelete" onClick={() => {
-                if (confirm("Are you sure you want to delete this entry?")) {
-                    props.deleteEntry(props.id)
-                }
-            }}>X</button>
+        <li className={`entry ${props.complete ? "done" : ""}`} onClick={() => { if (!edit) props.editEntry(null, !props.complete, props.id) }}>
+
+            {!edit && <>
+                <p>{props.content}</p>
+                <button className="EntryEdit" onClick={(entry) => {
+                    entry.stopPropagation()
+                    setEdit(true)
+                }}>✎</button>
+                <button className="entryDelete" onClick={(entry) => {
+                    entry.stopPropagation()
+                    if (confirm("Are you sure you want to delete this entry?")) {
+                        props.deleteEntry(props.id)
+                    }
+                }}>X</button>
+            </>}
+            {edit && <>
+                <input autoFocus type='text' ref={editRef} defaultValue={props.content} ></input>
+                <button className="editSubmit" onClick={(entry) => {
+                    entry.stopPropagation()
+                    props.editEntry(editRef.current.value, null, props.id)
+                    setEdit(false)
+                }}>✓</button>
+                <button className='editEntryReject' onClick={() => {
+                    setEdit(false)
+                }}>X</button>
+            </>}
         </li>
-
-
     )
 }
 
@@ -117,9 +141,12 @@ function NewEntry(props) {
                 <button className='addEntryButton' onClick={() => { setInput(true) }}>Add new Entry</button>
             </div>}
             {input && <div>
-                <input type="text" ref={inputRef} />
-                <button className="addEntrySubmit"onClick={() => { props.submitEntry(inputRef.current.value); setInput(false) }}>Add</button>
-                <button className="addEntryReject"onClick={() => { setInput(false) }}>X</button>
+                <input autoFocus type="text" ref={inputRef} />
+                <button className="addEntrySubmit" onClick={() => {
+                    props.submitEntry(inputRef.current.value)
+                    setInput(false)
+                }}>Add</button>
+                <button className="addEntryReject" onClick={() => { setInput(false) }}>X</button>
             </div>}
         </div>
     )

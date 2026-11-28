@@ -44,7 +44,7 @@ app.use(cors());           // let a front end on another origin (e.g. a React ap
 app.use(express.json());   // reads JSON request bodies into req.body
 
 app.get('/', (req, res) => {
-  res.json({ message: 'Welcome to the List/Entry API', endpoint1: '/api/lists' , endpoint2: '/api/entries'});
+  res.json({ message: 'Welcome to the List/Entry API', endpoint1: '/api/lists', endpoint2: '/api/entries' });
 });
 
 // ---------------------------------------------------------------- routes: /api/lists
@@ -56,15 +56,6 @@ listRouter.get('/', async (req, res) => {
   res.json(lists);
 });
 
-// GET /api/lists/:id -> one list (200), or 404
-listRouter.get('/:id', async (req, res) => {
-  const list = await List.findById(req.params.id);
-  if (!list) {
-    return res.status(404).json({ error: { message: 'List not found.' } });
-  }
-  res.json(list);
-});
-
 // POST /api/lists -> create a list (201)
 listRouter.post('/', async (req, res) => {
   const { name, order = 0 } = req.body;   // only the fields we accept
@@ -74,7 +65,8 @@ listRouter.post('/', async (req, res) => {
 
 // PUT /api/lists/:id -> update a list, send back the new version (200)
 listRouter.put('/:id', async (req, res) => {
-  const { name, order } = req.body;   // fields left out stay as they are
+
+  const { name, order, oldName } = req.body;   // fields left out stay as they are
   const list = await List.findByIdAndUpdate(
     req.params.id,
     { name, order },
@@ -83,14 +75,28 @@ listRouter.put('/:id', async (req, res) => {
   if (!list) {
     return res.status(404).json({ error: { message: 'List not found.' } });
   }
+  const entries = await Entry.updateMany(
+    { owner: oldName },
+    { owner: name },
+    { returnDocument: 'after', runValidators: true }   // the updated entry; check the schema rules
+  );
+  if (!entries) {
+    return res.status(404).json({ error: { message: 'Entry not found.' } });
+  }
+
   res.json(list);
 });
 
 // DELETE /api/lists/:id -> remove a list (204)
-listRouter.delete('/:id', async (req, res) => {
+listRouter.delete('/:id/:name', async (req, res) => {
   const list = await List.findByIdAndDelete(req.params.id);
   if (!list) {
     return res.status(404).json({ error: { message: 'List not found.' } });
+  }
+
+  const entry = await Entry.deleteMany({ owner: req.params.name });
+  if (!entry) {
+    return res.status(404).json({ error: { message: 'Entry not found.' } });
   }
   res.status(204).end();
 });
