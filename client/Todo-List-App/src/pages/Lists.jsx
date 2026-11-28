@@ -68,12 +68,12 @@ function NewList(props) {
     return (
         <div className="addList">
             {!input && <div>
-                <button onClick={() => { setInput(true) }}>Add new List</button>
+                <button className="addListButton" onClick={() => { setInput(true) }}>Add new List</button>
             </div>}
             {input && <div>
                 <input type="text" ref={inputRef} />
-                <button onClick={() => { props.submitList(inputRef.current.value); setInput(false) }}>Add</button>
-                <button onClick={() => { setInput(false) }}>X</button>
+                <button className="addListSubmit" onClick={() => { props.submitList(inputRef.current.value); setInput(false) }}>Add</button>
+                <button className="addListReject" onClick={() => { setInput(false) }}>X</button>
             </div>}
         </div>
     )

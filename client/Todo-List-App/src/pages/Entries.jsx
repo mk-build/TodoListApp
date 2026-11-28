@@ -95,7 +95,7 @@ function Entry(props) {
     return (
         <li className={`entry ${entry.complete ? "done" : ""}`} onClick={() => props.completeEntry(props._id)}>
             <p>{props.content}</p>
-            <button onClick={() => {
+            <button className = "entryDelete" onClick={() => {
                 if (confirm("Are you sure you want to delete this entry?")) {
                     props.deleteEntry(props.id)
                 }
@@ -114,12 +114,12 @@ function NewEntry(props) {
     return (
         <div className='addEntry'>
             {!input && <div>
-                <button onClick={() => { setInput(true) }}>Add new Entry</button>
+                <button className='addEntryButton' onClick={() => { setInput(true) }}>Add new Entry</button>
             </div>}
             {input && <div>
                 <input type="text" ref={inputRef} />
-                <button onClick={() => { props.submitEntry(inputRef.current.value); setInput(false) }}>Add</button>
-                <button onClick={() => { setInput(false) }}>X</button>
+                <button className="addEntrySubmit"onClick={() => { props.submitEntry(inputRef.current.value); setInput(false) }}>Add</button>
+                <button className="addEntryReject"onClick={() => { setInput(false) }}>X</button>
             </div>}
         </div>
     )
