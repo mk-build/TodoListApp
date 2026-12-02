@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react"
 import { Link } from "react-router";
+import { dbGetLists, dbEditList, dbDeleteList, dbSubmitList } from "../api/api";
 
 export default function Lists() {
 
@@ -8,75 +9,27 @@ export default function Lists() {
     const [lists, setLists] = useState([])
 
     useEffect(() => {
-        async function load() {
-
-            const url = API_URL + "/lists"
-            const options = { method: 'GET' }
-
-            const response = await fetch(url, options)
-
-            if (!response.ok) return
-            const json = await response.json()
-            setLists(json)
-        }
-        load()
+        dbGetLists().then(setLists)
     }, [])
 
     async function editList(name, oldName, id) {
 
-        const body = {
-            name: name,
-            oldName: oldName    // The old name is sent so the server can update the entries belonging to the list.
-        }
-
-        const url = API_URL + "/lists/" + id
-        const options = {
-            method: 'PUT',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        }
-
-        const response = await fetch(url, options)
-        if (!response.ok) return
-
-        const json = await response.json()
-
-        const updatedLists = lists.filter((list) => list._id != id)
-        setLists([...updatedLists, json])
+        const newList = await dbEditList(name, oldName, id)
+        const changedLists = lists.filter((list) => list._id != id)
+        setLists([...changedLists, newList])
     }
-
 
     async function deleteList(id, name) {
 
-        const url = API_URL + "/lists/" + id + "/" + name   // Name is sent to delete associated entries
-        const options = {
-            method: 'DELETE',
-        }
-        const response = await fetch(url, options)
-        if (!response.ok) return
-
+        await dbDeleteList(id, name)
         setLists(lists.filter((list) => list._id != id))
     }
 
     async function submitList(name) {
 
-        const body = {
-            name: name,
-            order: Math.max(-1, ...lists.map(e => e.order)) + 1,
-        }
-
-        const url = API_URL + "/lists"
-        const options = {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        }
-
-        const response = await fetch(url, options)
-        if (!response.ok) return
-        const json = await response.json()
-
-        setLists(prev => [...prev, json])
+        const order = Math.max(-1, ...lists.map(e => e.order)) + 1
+        const newList = await dbSubmitList(name, order)
+        setLists(prev => [...prev, newList])
     }
 
     return (

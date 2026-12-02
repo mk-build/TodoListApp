@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { dbGetEntries, dbEditEntry, dbDeleteEntry, dbSubmitEntry } from '../api/api';
 
 export default function Entries() {
 
@@ -10,74 +11,27 @@ export default function Entries() {
     const [entries, setEntries] = useState([])
 
     useEffect(() => {
-        async function load() {
-
-            const url = API_URL + "/entries/" + owner
-            const options = { method: 'GET' }
-
-            const response = await fetch(url, options)
-
-            if (!response.ok) return
-            const json = await response.json()
-            setEntries(json)
-        }
-        load()
+        dbGetEntries(owner).then(setEntries)
     }, [owner])
 
-    async function editEntry(content, complete, id) {
+    async function editEntry(content = null, complete = null, id) {
 
-        const body = {}
-        if (content != null) body.content = content
-        if (complete != null) body.complete = complete
-
-        const url = API_URL + "/entries/" + id
-        const options = {
-            method: 'PUT',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        }
-
-        const response = await fetch(url, options)
-        if (!response.ok) return
-        const json = await response.json()
-
-        const updatedEntries = entries.filter((entry) => entry._id != id)
-        setEntries([...updatedEntries, json])
+        const newEntry = await dbEditEntry(content, complete, id)
+        const changedEntries = entries.filter((entry) => entry._id != id)
+        setEntries([...changedEntries, newEntry])
     }
 
     async function deleteEntry(id) {
 
-        const url = API_URL + "/entries/" + id
-        const options = {
-            method: 'DELETE'
-        }
-        const response = await fetch(url, options)
-        if (!response.ok) return
-
+        dbDeleteEntry(id)
         setEntries(entries.filter((entry) => entry._id != id))
     }
 
     async function submitEntry(content) {
 
-        const body = {
-            content: content,
-            order: Math.max(-1, ...entries.map(e => e.order)) + 1,
-            complete: false,
-            owner: owner
-        }
-
-        const url = API_URL + "/entries"
-        const options = {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-        }
-
-        const response = await fetch(url, options)
-        if (!response.ok) return
-        const json = await response.json()
-
-        setEntries(prev => [...prev, json])
+        const order = Math.max(-1, ...entries.map(e => e.order)) + 1
+        const newEntry = await dbSubmitEntry(content, order, owner)
+        setEntries(prev => [...prev, newEntry])
     }
 
     return (
