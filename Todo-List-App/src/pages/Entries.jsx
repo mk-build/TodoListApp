@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { dbGetEntries, dbEditEntry, dbDeleteEntry, dbSubmitEntry } from '../api/api';
 
 export default function Entries() {
@@ -36,6 +36,7 @@ export default function Entries() {
 
     return (
         <div className='entries'>
+            <h2>{owner}</h2>
             <ul>
                 {[...entries]
                     .sort((a, b) => a.order - b.order)
