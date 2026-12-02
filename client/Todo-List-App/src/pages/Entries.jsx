@@ -104,12 +104,12 @@ function Entry(props) {
 
             {!edit && <>
                 <p>{props.content}</p>
-                <button className="EntryEdit" onClick={(entry) => {
-                    entry.stopPropagation()
+                <button className="EntryEdit" onClick={(e) => {
+                    e.stopPropagation()
                     setEdit(true)
                 }}>✎</button>
-                <button className="entryDelete" onClick={(entry) => {
-                    entry.stopPropagation()
+                <button className="entryDelete" onClick={(e) => {
+                    e.stopPropagation()
                     if (confirm("Are you sure you want to delete this entry?")) {
                         props.deleteEntry(props.id)
                     }
@@ -117,8 +117,8 @@ function Entry(props) {
             </>}
             {edit && <>
                 <input autoFocus type='text' ref={editRef} defaultValue={props.content} ></input>
-                <button className="editSubmit" onClick={(entry) => {
-                    entry.stopPropagation()
+                <button className="editSubmit" onClick={(e) => {
+                    e.stopPropagation()
                     props.editEntry(editRef.current.value, null, props.id)
                     setEdit(false)
                 }}>✓</button>

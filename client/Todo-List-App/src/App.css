@@ -63,29 +63,40 @@ body {
   transition: border-color 0.15s, background 0.15s;
 }
 
-.list:hover {
-  border-color: var(--accent);
-}
-
-/* The link fills the whole card so the entire card is clickable */
-.list a {
-  display: block;
-  padding: 0.75rem 1rem;
-  color: inherit;
-  text-decoration: none;
-  font-weight: 600;
-}
-
+/* Same row layout for both: text stretches, buttons sit at the end */
+.list,
 .entry {
+  --pad-y: 0.75rem;
+  --pad-x: 1rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: var(--pad-y) var(--pad-x);
+}
+
+.entry {
   cursor: pointer;
 }
 
+.list:hover,
 .entry:hover {
   border-color: var(--accent);
+}
+
+/* The negative margins cancel the card padding, so the link reaches the card's
+   left, top and bottom edges and everything up to the buttons is clickable */
+.list a {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: calc(var(--pad-y) * -1) 0 calc(var(--pad-y) * -1) calc(var(--pad-x) * -1);
+  padding: var(--pad-y) 0 var(--pad-y) var(--pad-x);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .entry p {
@@ -120,46 +131,59 @@ button:hover {
   background: var(--accent-dark);
 }
 
-.entryDelete {
+/* Back link in Entries looks like a button */
+.entries > a {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+}
+
+.entries > a:hover {
+  background: var(--accent-dark);
+}
+
+.entryDelete,
+.ListDelete {
   background: var(--danger);
 }
 
-.entryDelete:hover {
+.entryDelete:hover,
+.ListDelete:hover {
   background: var(--danger-dark);
 }
 
 .addListReject,
-.addEntryReject {
+.addEntryReject,
+.editListReject {
   background: #cbd5e1;
   color: var(--text);
 }
 
 .addListReject:hover,
-.addEntryReject:hover {
+.addEntryReject:hover,
+.editListReject:hover {
   background: #94a3b8;
 }
 
-/* Add list row */
-.addList > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-/* Add entry row: as wide as an entry, input stretches, buttons sit at the end */
+/* Add rows: as wide as a card, input stretches, buttons sit at the end */
+.addList,
 .addEntry {
   width: 100%;
 }
 
+.addList > div,
 .addEntry > div {
   display: flex;
   justify-content: center;
   gap: 0.5rem;
 }
 
-/* Inputs inside an entry (edit mode) and in the add row fill the leftover space */
+/* Inputs inside a card (edit mode) and in the add rows fill the leftover space */
+.addList input[type="text"],
 .addEntry input[type="text"],
+.list input[type="text"],
 .entry input[type="text"] {
   flex: 1;
   min-width: 0;
@@ -185,11 +209,9 @@ input[type="text"]:focus {
     padding: 0.5rem;
   }
 
+  .list,
   .entry {
-    padding: 0.6rem 0.75rem;
-  }
-
-  .addList input[type="text"] {
-    width: 100%;
+    --pad-y: 0.6rem;
+    --pad-x: 0.75rem;
   }
 }

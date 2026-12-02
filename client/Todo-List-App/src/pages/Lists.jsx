@@ -99,7 +99,8 @@ function List(props) {
 
             {!edit && <>
                 <Link to={props.name}>{props.name}</Link>
-                <button className="editListButton" onClick={() => {
+                <button className="editListButton" onClick={(e) => {
+                    e.stopPropagation()
                     setEdit(true)
                 }}>✎</button>
                 <button className="ListDelete" onClick={() => {
@@ -110,11 +111,13 @@ function List(props) {
             </>}
             {edit && <>
                 <input autoFocus type="text" defaultValue={props.name} ref={editRef} />
-                <button className="editListSubmit" onClick={() => {
+                <button className="editListSubmit" onClick={(e) => {
+                    e.stopPropagation()
                     props.editList(editRef.current.value, props.name, props.id)
                     setEdit(false)
                 }}>✓</button>
-                <button className="editListReject" onClick={() => {
+                <button className="editListReject" onClick={(e) => {
+                    e.stopPropagation()
                     setEdit(false)
                 }}>X</button>
             </>}
