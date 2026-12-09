@@ -1,42 +1,26 @@
 # To-Do List App
 
-A to-do list app with multiple lists, built with React, Express and MongoDB.
+ToDo list for saving organized lists of items or tasks. Create new lists with the Add New List button. You can then open a list and add entries to it the same way. Clicking an entry toggles whether it's completed. Lists and entries can be renamed with the pencil icon and deleted with the red X. Deleting a list also deletes all of its entries.
 
-## Features
+## Running it
 
-- Create lists with the **Add new List** button.
-- Open a list and add entries to it the same way.
-- Click an entry to mark it completed or not completed.
-- Rename lists and entries with the pencil icon.
-- Delete lists and entries with the red X. Deleting a list also deletes all of its entries.
+You need Node and a local MongoDB running. Install the modules and run `npm run dev` in both the entry-api and Todo-List-App folders, then go to http://localhost:5173/.
 
-## Requirements
+## Routes
 
-- Node.js
-- MongoDB running locally
+All routes are under /api.
 
-## Running the app
-
-Install the modules and start the dev server in both folders, each in its own terminal.
-
-In the `entry-api` folder:
-
-```bash
-npm install
-npm run dev
+```
+GET     /api/lists              get all lists
+POST    /api/lists              create a list
+PUT     /api/lists/:id          rename a list and update its entries
+DELETE  /api/lists/:id/:name    delete a list and its entries
+GET     /api/entries/:owner     get the entries of a list
+POST    /api/entries            create an entry
+PUT     /api/entries/:id        rename an entry or toggle completed
+DELETE  /api/entries/:id        delete an entry
 ```
 
-In the `Todo-List-App` folder:
+## Address bar lists
 
-```bash
-npm install
-npm run dev
-```
-
-Then open <http://localhost:5173/>.
-
-## A bug that's actually a feature
-
-You can type a list name straight into the address bar. If the list doesn't exist, you get an empty list you can add entries to.
-
-Entries added this way don't create the list itself. They are saved under a hidden list instead. If you later create a list with the same name, the hidden entries show up in it.
+A bug that's actually a feature: you can type a list name into the address bar, and if the list doesn't exist you get an empty list you can add entries to. The entries won't create the list, so they're saved under a hidden list. If you create a list with the same name later, the hidden entries show up in it.

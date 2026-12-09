@@ -93,7 +93,7 @@ function NewEntry(props) {
     return (
         <div className='addEntry'>
             {!input && <div>
-                <button className='addEntryButton' onClick={() => { setInput(true) }}>Add new Entry</button>
+                <button className='addEntryButton' onClick={() => { setInput(true) }}>Add New Entry</button>
             </div>}
             {input && <div>
                 <input autoFocus type="text" ref={inputRef} />

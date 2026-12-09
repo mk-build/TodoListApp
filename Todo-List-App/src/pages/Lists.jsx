@@ -86,7 +86,7 @@ function NewList(props) {
     return (
         <div className="addList">
             {!input && <div>
-                <button className="addListButton" onClick={() => { setInput(true) }}>Add new List</button>
+                <button className="addListButton" onClick={() => { setInput(true) }}>Add New List</button>
             </div>}
             {input && <div>
                 <input type="text" ref={inputRef} />
