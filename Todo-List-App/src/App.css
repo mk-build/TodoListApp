@@ -2,6 +2,7 @@
   --bg: #f1f5f9;
   --text: #1e293b;
   --card: #ffffff;
+  --item-bg: #f5f9ff;
   --border: #94a3b8;
   --accent: #2563eb;
   --accent-dark: #1d4ed8;
@@ -35,6 +36,14 @@ body {
   text-align: center;
 }
 
+/* Panel around header, page content and footer */
+.layout {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
 .lists,
 .entries {
   display: flex;
@@ -57,7 +66,7 @@ body {
 .list,
 .entry {
   width: 100%;
-  background: var(--card);
+  background: var(--item-bg);
   border: 2px solid var(--border);
   border-radius: 12px;
   transition: border-color 0.15s, background 0.15s;
@@ -207,6 +216,10 @@ input[type="text"]:focus {
 @media (max-width: 480px) {
   #root {
     padding: 0.5rem;
+  }
+
+  .layout {
+    padding: 0.75rem;
   }
 
   .list,
