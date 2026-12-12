@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api/";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 export async function dbGetLists() {
     const route = "lists"
@@ -66,7 +66,7 @@ export async function dbSubmitEntry(content, order, owner) {
 
 async function request(method, route, body = null) {
 
-    const url = API_URL + route
+    const url = API_URL + "/api/" + route
     const options = {
         method: method,
         headers: { "Content-Type": "application/json" },
